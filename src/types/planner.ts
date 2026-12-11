@@ -8,6 +8,8 @@ export type StudyType =
 
 export type LogStatus = 'done' | 'partial' | 'missed';
 
+export type MistakeLevel = 'red' | 'yellow' | 'green';
+
 export interface Student {
   id: string;
   fullName: string;
@@ -56,9 +58,23 @@ export interface ExtraLog {
   notes?: string;
 }
 
+export interface MistakeNote {
+  id: string;
+  studentId: string;
+  date: string; // YYYY-MM-DD
+  subject: string;
+  topic: string;
+  reason: 'بی‌دقتی' | 'ضعف علمی' | 'کمبود زمان' | 'دام تستی';
+  level: MistakeLevel;
+  correction: string;
+  reviewed: boolean;
+}
+
 export interface AppDatabase {
   students: Student[];
   plans: PlanItem[];
   logs: StudyLog[];
   extraLogs: ExtraLog[];
+  mistakes: MistakeNote[];
+  counselorPin?: string;
 }

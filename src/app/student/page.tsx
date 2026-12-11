@@ -13,6 +13,9 @@ import {
   LogOut,
   ChevronRight,
   ChevronLeft,
+  RefreshCw,
+  BookMarked,
+  Sparkles,
 } from 'lucide-react';
 import {
   addDaysISO,
@@ -21,11 +24,18 @@ import {
   formatPersianDate,
   getTodayISO,
   loadDB,
+  syncDatabaseFromCloud,
+  upsertMistake,
   upsertStudyLog,
 } from '@/lib/storage';
+import { getDueReviews } from '@/lib/spacedRepetition';
+import { StudyTimer } from '@/components/StudyTimer';
+import { MistakeNotebook } from '@/components/MistakeNotebook';
+import { AnalyticsCharts } from '@/components/AnalyticsCharts';
 import {
   AppDatabase,
   LogStatus,
+  MistakeNote,
   PlanItem,
   Student,
   StudyLog,
@@ -37,8 +47,11 @@ export default function StudentPage() {
   const [student, setStudent] = useState<Student | null>(null);
   const [db, setDb] = useState<AppDatabase | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>('');
-  const [activeTab, setActiveTab] = useState<'daily' | 'report'>('daily');
+  const [activeTab, setActiveTab] = useState<'daily' | 'mistakes' | 'report'>(
+    'daily'
+  );
   const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
 
   // Extra study form
   const [showExtraForm, setShowExtraForm] = useState(false);
@@ -62,7 +75,18 @@ export default function StudentPage() {
     }
     setStudent(found);
     setDb(loadDB());
+
+    void syncDatabaseFromCloud().then((merged) => {
+      setDb({ ...merged });
+    });
   }, [router]);
+
+  const handleManualSync = async () => {
+    setSyncing(true);
+    const merged = await syncDatabaseFromCloud();
+    setDb({ ...merged });
+    setSyncing(false);
+  };
 
   const dayPlans = useMemo(() => {
     if (!db || !student) return [];
@@ -86,6 +110,16 @@ export default function StudentPage() {
       (e) => e.studentId === student.id && e.date === selectedDate
     );
   }, [db, student, selectedDate]);
+
+  const dueReviews = useMemo(() => {
+    if (!db || !student || !selectedDate) return [];
+    return getDueReviews(student.id, selectedDate, db.plans, db.logs);
+  }, [db, student, selectedDate]);
+
+  const studentMistakes = useMemo(() => {
+    if (!db || !student) return [];
+    return db.mistakes.filter((m) => m.studentId === student.id);
+  }, [db, student]);
 
   const dailyStats = useMemo(() => {
     let doneCount = 0;
@@ -115,7 +149,7 @@ export default function StudentPage() {
   }, [dayPlans, logByPlanId, dayExtras]);
 
   const weeklyStats = useMemo(() => {
-    if (!db || !student) return null;
+    if (!db || !student || !selectedDate) return null;
     const from = addDaysISO(selectedDate, -6);
     const to = selectedDate;
     const weekPlans = db.plans.filter(
@@ -195,6 +229,11 @@ export default function StudentPage() {
     setShowExtraForm(false);
   };
 
+  const handleSaveMistake = (m: MistakeNote) => {
+    const updated = upsertMistake(m);
+    setDb({ ...updated });
+  };
+
   if (!student || !db) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-500">
@@ -205,7 +244,6 @@ export default function StudentPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-16">
-      {/* Header */}
       <header className="bg-slate-900 text-white px-4 py-4 shadow-md">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
           <div>
@@ -214,43 +252,66 @@ export default function StudentPage() {
               پایهٔ {student.grade} • رشتهٔ {student.field}
             </p>
           </div>
-          <button
-            onClick={() => {
-              localStorage.removeItem('active_student_token');
-              router.push('/');
-            }}
-            className="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            خروج
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleManualSync}
+              className="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg flex items-center gap-1"
+              title="همگام‌سازی ابری"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`}
+              />
+              بروزرسانی
+            </button>
+            <button
+              onClick={() => {
+                localStorage.removeItem('active_student_token');
+                router.push('/');
+              }}
+              className="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              خروج
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="max-w-3xl mx-auto p-4 space-y-4">
         {/* Tabs */}
-        <div className="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-xl border border-slate-200">
+        <div className="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-xl border border-slate-200">
           <button
             onClick={() => setActiveTab('daily')}
-            className={`py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition ${
+            className={`py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
               activeTab === 'daily'
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
             <Calendar className="w-4 h-4" />
-            برنامه و ثبت روزانه
+            برنامه روزانه
+          </button>
+          <button
+            onClick={() => setActiveTab('mistakes')}
+            className={`py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
+              activeTab === 'mistakes'
+                ? 'bg-blue-600 text-white'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <BookMarked className="w-4 h-4" />
+            دفترچه اشتباهات
           </button>
           <button
             onClick={() => setActiveTab('report')}
-            className={`py-2 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition ${
+            className={`py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
               activeTab === 'report'
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
             <BarChart3 className="w-4 h-4" />
-            گزارش هفتگی من
+            نمودار و گزارش
           </button>
         </div>
 
@@ -283,8 +344,28 @@ export default function StudentPage() {
           </button>
         </div>
 
-        {activeTab === 'daily' ? (
+        {activeTab === 'daily' && (
           <>
+            {/* 1-3-7 Spaced Repetition Alert */}
+            {dueReviews.length > 0 && (
+              <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-3.5 space-y-1.5">
+                <div className="text-xs font-black text-cyan-900 flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-cyan-600" />
+                  سررسید مرور فاصله‌دار (۱-۳-۷) امروز:
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {dueReviews.map((r, i) => (
+                    <span
+                      key={i}
+                      className="text-[11px] bg-white border border-cyan-200 text-cyan-900 px-2.5 py-1 rounded-lg font-bold"
+                    >
+                      مرور {r.intervalDays} روزه: {r.subject} ({r.topic})
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Daily Summary */}
             <div className="grid grid-cols-3 gap-3">
               <div className="bg-white p-3 rounded-xl border border-slate-200 text-center">
@@ -410,7 +491,8 @@ export default function StudentPage() {
                       className="text-xs bg-slate-50 p-2 rounded-lg flex justify-between"
                     >
                       <span>
-                        <b>{ex.subject}</b> — {ex.topic || 'بدون مبحث'} ({ex.studyType})
+                        <b>{ex.subject}</b> — {ex.topic || 'بدون مبحث'} (
+                        {ex.studyType})
                       </span>
                       <span className="text-slate-600">
                         {ex.actualMinutes} دقیقه | {ex.solvedQuestions} سؤال
@@ -421,9 +503,19 @@ export default function StudentPage() {
               )}
             </div>
           </>
-        ) : (
-          /* Weekly Report Tab */
-          weeklyStats && (
+        )}
+
+        {activeTab === 'mistakes' && (
+          <MistakeNotebook
+            studentId={student.id}
+            todayISO={selectedDate}
+            mistakes={studentMistakes}
+            onSaveMistake={handleSaveMistake}
+          />
+        )}
+
+        {activeTab === 'report' && weeklyStats && (
+          <div className="space-y-4">
             <div className="bg-white rounded-xl p-5 border border-slate-200 space-y-4">
               <div>
                 <h2 className="font-black text-base text-slate-900">
@@ -460,7 +552,15 @@ export default function StudentPage() {
                 </div>
               </div>
             </div>
-          )
+
+            <AnalyticsCharts
+              studentId={student.id}
+              endDate={selectedDate}
+              plans={db.plans}
+              logs={db.logs}
+              extraLogs={db.extraLogs}
+            />
+          </div>
         )}
       </main>
     </div>
@@ -548,13 +648,15 @@ function PlanCard({
         <div className="flex flex-col items-end gap-1.5">
           {statusBadge()}
           <span className="text-[11px] text-blue-600 font-bold">
-            {isEditing ? 'بستن' : 'ثبت / ویرایش گزارش'}
+            {isEditing ? 'بستن' : 'تایمر و ثبت گزارش'}
           </span>
         </div>
       </div>
 
       {isEditing && (
         <div className="p-4 bg-slate-50 border-t border-slate-200 space-y-3">
+          <StudyTimer onApplyMinutes={(m) => setActualMinutes(m)} />
+
           <div className="grid grid-cols-3 gap-2">
             {(
               [

@@ -14,6 +14,11 @@ import {
   AlertCircle,
   FileSpreadsheet,
   KeyRound,
+  RefreshCw,
+  Settings,
+  Printer,
+  Copy,
+  Filter,
 } from 'lucide-react';
 import {
   addDaysISO,
@@ -22,6 +27,8 @@ import {
   deletePlanItem,
   getTodayISO,
   loadDB,
+  setCounselorPin,
+  syncDatabaseFromCloud,
   updatePlanItem,
 } from '@/lib/storage';
 import {
@@ -29,6 +36,12 @@ import {
   exportStudentReportExcel,
   parseScheduleExcel,
 } from '@/lib/excel';
+import { openPrintableReport } from '@/lib/pdfReport';
+import {
+  getSupabaseConfig,
+  saveSupabaseConfig,
+} from '@/lib/supabase';
+import { AnalyticsCharts } from '@/components/AnalyticsCharts';
 import { AppDatabase, PlanItem, Student, StudyLog, StudyType } from '@/types/planner';
 
 export default function CounselorPage() {
@@ -38,6 +51,15 @@ export default function CounselorPage() {
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [fromDate, setFromDate] = useState<string>('');
   const [toDate, setToDate] = useState<string>('');
+  const [onlyUnread, setOnlyUnread] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+
+  // Settings drawer
+  const [showSettings, setShowSettings] = useState(false);
+  const [sbUrl, setSbUrl] = useState('');
+  const [sbKey, setSbKey] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [settingsMsg, setSettingsMsg] = useState('');
 
   // Add student form
   const [showAddStudent, setShowAddStudent] = useState(false);
@@ -54,18 +76,41 @@ export default function CounselorPage() {
   const [plannedMinutes, setPlannedMinutes] = useState(75);
   const [targetQuestions, setTargetQuestions] = useState(20);
   const [importMessage, setImportMessage] = useState('');
+  const [copyTargetDate, setCopyTargetDate] = useState('');
 
   useEffect(() => {
     const today = getTodayISO();
     setSelectedDate(today);
+    setCopyTargetDate(addDaysISO(today, 1));
     setFromDate(addDaysISO(today, -6));
     setToDate(today);
+
+    const cfg = getSupabaseConfig();
+    if (cfg) {
+      setSbUrl(cfg.url);
+      setSbKey(cfg.anonKey);
+    }
+
     const loaded = loadDB();
     setDb(loaded);
     if (loaded.students.length > 0) {
       setSelectedStudentId(loaded.students[0].id);
     }
+
+    void syncDatabaseFromCloud().then((merged) => {
+      setDb({ ...merged });
+      if (merged.students.length > 0 && !selectedStudentId) {
+        setSelectedStudentId(merged.students[0].id);
+      }
+    });
   }, []);
+
+  const handleSync = async () => {
+    setSyncing(true);
+    const merged = await syncDatabaseFromCloud();
+    setDb({ ...merged });
+    setSyncing(false);
+  };
 
   const selectedStudent = useMemo(
     () => db?.students.find((s) => s.id === selectedStudentId) || null,
@@ -73,7 +118,7 @@ export default function CounselorPage() {
   );
 
   const dayPlans = useMemo(() => {
-    if (!db || !selectedStudentId) return [];
+    if (!db || !selectedStudentId || !selectedDate) return [];
     return db.plans.filter(
       (p) => p.studentId === selectedStudentId && p.date === selectedDate
     );
@@ -87,6 +132,14 @@ export default function CounselorPage() {
       .forEach((l) => map.set(l.planItemId, l));
     return map;
   }, [db, selectedStudentId]);
+
+  const displayedPlans = useMemo(() => {
+    if (!onlyUnread) return dayPlans;
+    return dayPlans.filter((p) => {
+      const log = logByPlanId.get(p.id);
+      return !log || log.status === 'missed' || log.status === 'partial';
+    });
+  }, [dayPlans, logByPlanId, onlyUnread]);
 
   const handleCreateStudent = (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,6 +183,18 @@ export default function CounselorPage() {
     setTopic('');
   };
 
+  const handleCopyDay = () => {
+    if (!selectedStudentId || !copyTargetDate || dayPlans.length === 0) return;
+    const clones: PlanItem[] = dayPlans.map((p, idx) => ({
+      ...p,
+      id: `cp-${Date.now()}-${idx}`,
+      date: copyTargetDate,
+    }));
+    const updated = addPlanItems(clones);
+    setDb({ ...updated });
+    setImportMessage(`${clones.length} نوبت به تاریخ ${copyTargetDate} کپی شد.`);
+  };
+
   const handleExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !selectedStudentId) return;
@@ -144,6 +209,18 @@ export default function CounselorPage() {
     e.target.value = '';
   };
 
+  const handleSaveSettings = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveSupabaseConfig({ url: sbUrl, anonKey: sbKey });
+    if (newPin.trim()) {
+      const updated = setCounselorPin(newPin.trim());
+      setDb({ ...updated });
+      setNewPin('');
+    }
+    setSettingsMsg('تنظیمات با موفقیت ذخیره شد.');
+    void handleSync();
+  };
+
   if (!db) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-500">
@@ -155,22 +232,92 @@ export default function CounselorPage() {
   return (
     <div className="min-h-screen bg-slate-100 pb-16">
       <header className="bg-slate-900 text-white px-4 py-4 shadow-md">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-lg font-black">پنل مدیریت مشاور</h1>
             <p className="text-xs text-slate-300">
-              مدیریت دانش‌آموزان، برنامه‌ریزی روزانه/فایلی و گزارش مقایسه
+              مدیریت دانش‌آموزان، برنامه‌ریزی روزانه/فایلی، مقایسه و گزارش PDF/اکسل
             </p>
           </div>
-          <button
-            onClick={() => router.push('/')}
-            className="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5"
-          >
-            <ArrowRight className="w-3.5 h-3.5" />
-            صفحهٔ اصلی
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleSync}
+              className="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`}
+              />
+              همگام‌سازی
+            </button>
+            <button
+              onClick={() => setShowSettings(!showSettings)}
+              className="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5"
+            >
+              <Settings className="w-3.5 h-3.5" />
+              تنظیمات ابری و رمز
+            </button>
+            <button
+              onClick={() => router.push('/')}
+              className="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+              خروج
+            </button>
+          </div>
         </div>
       </header>
+
+      {showSettings && (
+        <div className="max-w-6xl mx-auto px-4 pt-4">
+          <form
+            onSubmit={handleSaveSettings}
+            className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm grid sm:grid-cols-3 gap-3"
+          >
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Supabase Project URL
+              </label>
+              <input
+                value={sbUrl}
+                onChange={(e) => setSbUrl(e.target.value)}
+                placeholder="https://xxxx.supabase.co"
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs dir-ltr text-left"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Supabase Anon Key
+              </label>
+              <input
+                value={sbKey}
+                onChange={(e) => setSbKey(e.target.value)}
+                placeholder="eyJhbGci..."
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs dir-ltr text-left"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                تغییر رمز ورود مشاور (اختیاری)
+              </label>
+              <input
+                value={newPin}
+                onChange={(e) => setNewPin(e.target.value)}
+                placeholder="مثلاً 1405"
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs dir-ltr text-left"
+              />
+            </div>
+            <div className="sm:col-span-3 flex items-center justify-between">
+              <span className="text-xs text-emerald-700">{settingsMsg}</span>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold"
+              >
+                ذخیرهٔ تنظیمات و اتصال
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       <main className="max-w-6xl mx-auto p-4 grid lg:grid-cols-12 gap-5">
         {/* Sidebar: Students List */}
@@ -273,7 +420,7 @@ export default function CounselorPage() {
             <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
               <h3 className="font-black text-sm text-slate-800 flex items-center gap-1.5">
                 <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-                عملیات اکسل ({selectedStudent.fullName})
+                عملیات اکسل و کارنامه ({selectedStudent.fullName})
               </h3>
 
               <div className="space-y-2">
@@ -329,22 +476,40 @@ export default function CounselorPage() {
                     />
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    exportStudentReportExcel(
-                      selectedStudent,
-                      db.plans,
-                      db.logs,
-                      fromDate,
-                      toDate
-                    )
-                  }
-                  className="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5"
-                >
-                  <Download className="w-4 h-4" />
-                  دانلود گزارش اکسل
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      exportStudentReportExcel(
+                        selectedStudent,
+                        db.plans,
+                        db.logs,
+                        fromDate,
+                        toDate
+                      )
+                    }
+                    className="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center justify-center gap-1"
+                  >
+                    <Download className="w-4 h-4" />
+                    گزارش اکسل
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openPrintableReport(
+                        selectedStudent,
+                        db.plans,
+                        db.logs,
+                        fromDate,
+                        toDate
+                      )
+                    }
+                    className="py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center justify-center gap-1"
+                  >
+                    <Printer className="w-4 h-4" />
+                    کارنامه PDF
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -354,7 +519,6 @@ export default function CounselorPage() {
         <section className="lg:col-span-8 space-y-4">
           {selectedStudent ? (
             <>
-              {/* Date Picker & Add Plan Item */}
               <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -365,12 +529,26 @@ export default function CounselorPage() {
                       مقایسهٔ برنامهٔ اصلی با عملکرد واقعی ثبت‌شده
                     </p>
                   </div>
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    className="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
-                  />
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setOnlyUnread(!onlyUnread)}
+                      className={`px-3 py-2 rounded-xl text-xs font-bold border flex items-center gap-1 ${
+                        onlyUnread
+                          ? 'bg-red-600 text-white border-red-600'
+                          : 'bg-white text-slate-700 border-slate-300'
+                      }`}
+                    >
+                      <Filter className="w-3.5 h-3.5" />
+                      فقط نخوانده‌ها
+                    </button>
+                    <input
+                      type="date"
+                      value={selectedDate}
+                      onChange={(e) => setSelectedDate(e.target.value)}
+                      className="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                    />
+                  </div>
                 </div>
 
                 <form
@@ -434,6 +612,26 @@ export default function CounselorPage() {
                     افزودن
                   </button>
                 </form>
+
+                {dayPlans.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
+                    <span className="text-slate-600">کپی برنامهٔ امروز به تاریخ:</span>
+                    <input
+                      type="date"
+                      value={copyTargetDate}
+                      onChange={(e) => setCopyTargetDate(e.target.value)}
+                      className="px-2 py-1 rounded-lg border border-slate-300 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCopyDay}
+                      className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center gap-1"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      کپی نوبت‌ها
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Comparison Table */}
@@ -451,17 +649,17 @@ export default function CounselorPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {dayPlans.length === 0 ? (
+                      {displayedPlans.length === 0 ? (
                         <tr>
                           <td
                             colSpan={6}
                             className="p-8 text-center text-slate-400"
                           >
-                            برای این تاریخ برنامه‌ای ثبت نشده است.
+                            موردی برای نمایش وجود ندارد.
                           </td>
                         </tr>
                       ) : (
-                        dayPlans.map((p) => {
+                        displayedPlans.map((p) => {
                           const log = logByPlanId.get(p.id);
                           const isUnread = !log || log.status === 'missed';
 
@@ -542,6 +740,15 @@ export default function CounselorPage() {
                   </table>
                 </div>
               </div>
+
+              {/* Student Analytics for Counselor */}
+              <AnalyticsCharts
+                studentId={selectedStudent.id}
+                endDate={selectedDate}
+                plans={db.plans}
+                logs={db.logs}
+                extraLogs={db.extraLogs}
+              />
             </>
           ) : (
             <div className="bg-white rounded-2xl p-10 text-center text-slate-500">

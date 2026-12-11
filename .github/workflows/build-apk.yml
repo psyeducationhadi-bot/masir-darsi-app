@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APKs (Student & Counselor)
 
 on:
   push:
@@ -8,6 +8,18 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: student
+            app_name: "Masir Darsi Student"
+            app_id: "ir.masirdarsi.student"
+            artifact_name: "masir-darsi-student-apk"
+          - role: counselor
+            app_name: "Masir Darsi Counselor"
+            app_id: "ir.masirdarsi.counselor"
+            artifact_name: "masir-darsi-counselor-apk"
 
     steps:
       - name: Checkout code
@@ -26,6 +38,8 @@ jobs:
           java-version: '21'
 
       - name: Install dependencies & build Next.js static export
+        env:
+          NEXT_PUBLIC_APP_ROLE: ${{ matrix.role }}
         run: |
           npm ci
           npm run build
@@ -33,7 +47,7 @@ jobs:
       - name: Setup Capacitor Android
         run: |
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Masir Darsi" "ir.masirdarsi.app" --web-dir=out
+          npx cap init "${{ matrix.app_name }}" "${{ matrix.app_id }}" --web-dir=out
           npx cap add android
           npx cap sync android
 
@@ -47,5 +61,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: masir-darsi-apk
+          name: ${{ matrix.artifact_name }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
