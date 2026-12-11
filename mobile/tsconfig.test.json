@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "rootDir": "./",
+    "outDir": "./dist-cjs",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "src/lib/format.ts",
+    "src/lib/jalali.ts",
+    "src/lib/plan.ts",
+    "src/lib/crisis-management.ts",
+    "src/lib/pace-matrix.ts",
+    "src/lib/balance-analysis.ts",
+    "src/lib/widget-service.ts",
+    "src/lib/missed.ts",
+    "src/lib/reviews.ts",
+    "src/lib/course-progress.ts",
+    "src/lib/clinical-insights.ts",
+    "src/data/flashcards-seed.ts",
+    "src/data/seed-data.json",
+    "src/types/app.ts"
+  ]
+}

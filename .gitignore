@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# mobile app build & deps
+mobile/node_modules/
+mobile/dist-cjs/
+mobile/android/.gradle/
+mobile/android/app/build/
+mobile/android/app/.cxx/
