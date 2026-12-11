@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import {
   addDaysISO,
+  addExamResult,
   addExtraLog,
   findStudentByToken,
   formatPersianDate,
@@ -32,6 +33,9 @@ import { getDueReviews } from '@/lib/spacedRepetition';
 import { StudyTimer } from '@/components/StudyTimer';
 import { MistakeNotebook } from '@/components/MistakeNotebook';
 import { AnalyticsCharts } from '@/components/AnalyticsCharts';
+import { StreakBadge } from '@/components/StreakBadge';
+import { DailyFeedbackBox } from '@/components/DailyFeedback';
+import { ExamTracker } from '@/components/ExamTracker';
 import {
   AppDatabase,
   LogStatus,
@@ -346,6 +350,20 @@ export default function StudentPage() {
 
         {activeTab === 'daily' && (
           <>
+            <StreakBadge
+              studentId={student.id}
+              todayISO={selectedDate}
+              logs={db.logs}
+            />
+
+            <DailyFeedbackBox
+              studentId={student.id}
+              date={selectedDate}
+              feedback={db.dailyFeedbacks.find(
+                (f) => f.studentId === student.id && f.date === selectedDate
+              )}
+            />
+
             {/* 1-3-7 Spaced Repetition Alert */}
             {dueReviews.length > 0 && (
               <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-3.5 space-y-1.5">
@@ -559,6 +577,16 @@ export default function StudentPage() {
               plans={db.plans}
               logs={db.logs}
               extraLogs={db.extraLogs}
+            />
+
+            <ExamTracker
+              studentId={student.id}
+              todayISO={selectedDate}
+              exams={db.examResults.filter((e) => e.studentId === student.id)}
+              onAddExam={(ex) => {
+                const updated = addExamResult(ex);
+                setDb({ ...updated });
+              }}
             />
           </div>
         )}

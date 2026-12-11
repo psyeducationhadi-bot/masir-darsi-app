@@ -1,5 +1,7 @@
 import {
   AppDatabase,
+  DailyFeedback,
+  ExamResult,
   ExtraLog,
   MistakeNote,
   PlanItem,
@@ -8,7 +10,9 @@ import {
 } from '@/types/planner';
 import {
   cloudDeletePlan,
+  cloudInsertExamResult,
   cloudInsertExtra,
+  cloudUpsertFeedback,
   cloudUpsertLog,
   cloudUpsertMistake,
   cloudUpsertPlans,
@@ -193,6 +197,8 @@ function createSeedDatabase(): AppDatabase {
     logs,
     extraLogs: [],
     mistakes,
+    examResults: [],
+    dailyFeedbacks: [],
     counselorPin: '1405',
   };
 }
@@ -213,6 +219,8 @@ export function loadDB(): AppDatabase {
       logs: parsed.logs || [],
       extraLogs: parsed.extraLogs || [],
       mistakes: parsed.mistakes || [],
+      examResults: parsed.examResults || [],
+      dailyFeedbacks: parsed.dailyFeedbacks || [],
       counselorPin: parsed.counselorPin || '1405',
     };
   } catch {
@@ -236,6 +244,8 @@ export async function syncDatabaseFromCloud(): Promise<AppDatabase> {
     logs: cloud.logs && cloud.logs.length > 0 ? cloud.logs : local.logs,
     extraLogs: cloud.extraLogs || local.extraLogs,
     mistakes: cloud.mistakes || local.mistakes,
+    examResults: cloud.examResults || local.examResults,
+    dailyFeedbacks: cloud.dailyFeedbacks || local.dailyFeedbacks,
     counselorPin: local.counselorPin || '1405',
   };
   saveDB(merged);
@@ -324,5 +334,28 @@ export function setCounselorPin(pin: string): AppDatabase {
   const db = loadDB();
   db.counselorPin = pin.trim() || '1405';
   saveDB(db);
+  return db;
+}
+
+export function addExamResult(exam: ExamResult): AppDatabase {
+  const db = loadDB();
+  db.examResults.unshift(exam);
+  saveDB(db);
+  void cloudInsertExamResult(exam);
+  return db;
+}
+
+export function upsertDailyFeedback(fb: DailyFeedback): AppDatabase {
+  const db = loadDB();
+  const idx = db.dailyFeedbacks.findIndex(
+    (f) => f.studentId === fb.studentId && f.date === fb.date
+  );
+  if (idx >= 0) {
+    db.dailyFeedbacks[idx] = fb;
+  } else {
+    db.dailyFeedbacks.push(fb);
+  }
+  saveDB(db);
+  void cloudUpsertFeedback(fb);
   return db;
 }

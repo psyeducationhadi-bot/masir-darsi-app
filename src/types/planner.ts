@@ -70,11 +70,31 @@ export interface MistakeNote {
   reviewed: boolean;
 }
 
+export interface ExamResult {
+  id: string;
+  studentId: string;
+  examName: string;
+  examDate: string; // YYYY-MM-DD
+  examType: 'konkur' | 'nahayi';
+  taraz: number;
+  avgPercent: string;
+}
+
+export interface DailyFeedback {
+  id: string;
+  studentId: string;
+  date: string; // YYYY-MM-DD
+  message: string;
+  updatedAt: string;
+}
+
 export interface AppDatabase {
   students: Student[];
   plans: PlanItem[];
   logs: StudyLog[];
   extraLogs: ExtraLog[];
   mistakes: MistakeNote[];
+  examResults: ExamResult[];
+  dailyFeedbacks: DailyFeedback[];
   counselorPin?: string;
 }

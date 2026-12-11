@@ -19,9 +19,11 @@ import {
   Printer,
   Copy,
   Filter,
+  Sparkles,
 } from 'lucide-react';
 import {
   addDaysISO,
+  addExamResult,
   addPlanItems,
   addStudent,
   deletePlanItem,
@@ -30,7 +32,11 @@ import {
   setCounselorPin,
   syncDatabaseFromCloud,
   updatePlanItem,
+  upsertDailyFeedback,
 } from '@/lib/storage';
+import { buildCatchUpSuggestions } from '@/lib/catchUpPlanner';
+import { DailyFeedbackBox } from '@/components/DailyFeedback';
+import { ExamTracker } from '@/components/ExamTracker';
 import {
   downloadScheduleTemplate,
   exportStudentReportExcel,
@@ -632,7 +638,53 @@ export default function CounselorPage() {
                     </button>
                   </div>
                 )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                  <span className="text-xs text-slate-600">
+                    دستیار هوشمند جبران عقب‌ماندگی (۷ روز اخیر):
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const suggestions = buildCatchUpSuggestions(
+                        selectedStudent.id,
+                        selectedDate,
+                        db.plans,
+                        db.logs
+                      );
+                      if (suggestions.length === 0) {
+                        setImportMessage(
+                          'هیچ نوبت نخوانده‌ای در ۷ روز اخیر برای جبران پیدا نشد.'
+                        );
+                        return;
+                      }
+                      const updated = addPlanItems(suggestions);
+                      setDb({ ...updated });
+                      setImportMessage(
+                        `${suggestions.length} نوبت جبرانی هوشمند به برنامهٔ ${selectedDate} اضافه شد.`
+                      );
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold flex items-center gap-1"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    افزودن خودکار نوبت‌های جبرانی
+                  </button>
+                </div>
               </div>
+
+              <DailyFeedbackBox
+                studentId={selectedStudent.id}
+                date={selectedDate}
+                editable
+                feedback={db.dailyFeedbacks.find(
+                  (f) =>
+                    f.studentId === selectedStudent.id && f.date === selectedDate
+                )}
+                onSave={(fb) => {
+                  const updated = upsertDailyFeedback(fb);
+                  setDb({ ...updated });
+                }}
+              />
 
               {/* Comparison Table */}
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -748,6 +800,18 @@ export default function CounselorPage() {
                 plans={db.plans}
                 logs={db.logs}
                 extraLogs={db.extraLogs}
+              />
+
+              <ExamTracker
+                studentId={selectedStudent.id}
+                todayISO={selectedDate}
+                exams={db.examResults.filter(
+                  (e) => e.studentId === selectedStudent.id
+                )}
+                onAddExam={(ex) => {
+                  const updated = addExamResult(ex);
+                  setDb({ ...updated });
+                }}
               />
             </>
           ) : (

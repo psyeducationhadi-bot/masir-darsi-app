@@ -1,6 +1,8 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import {
   AppDatabase,
+  DailyFeedback,
+  ExamResult,
   ExtraLog,
   MistakeNote,
   PlanItem,
@@ -55,12 +57,14 @@ export async function fetchCloudDatabase(): Promise<Partial<AppDatabase> | null>
   const sb = getSupabaseClient();
   if (!sb) return null;
 
-  const [stRes, plRes, lgRes, exRes, mkRes] = await Promise.all([
+  const [stRes, plRes, lgRes, exRes, mkRes, exmRes, fbRes] = await Promise.all([
     sb.from('students').select('*'),
     sb.from('study_plans').select('*'),
     sb.from('study_logs').select('*'),
     sb.from('extra_logs').select('*'),
     sb.from('mistake_notes').select('*'),
+    sb.from('exam_results').select('*'),
+    sb.from('daily_feedbacks').select('*'),
   ]);
 
   if (stRes.error || plRes.error || lgRes.error) {
@@ -127,7 +131,25 @@ export async function fetchCloudDatabase(): Promise<Partial<AppDatabase> | null>
     reviewed: r.reviewed,
   }));
 
-  return { students, plans, logs, extraLogs, mistakes };
+  const examResults: ExamResult[] = (exmRes.data || []).map((r) => ({
+    id: r.id,
+    studentId: r.student_id,
+    examName: r.exam_name,
+    examDate: r.exam_date,
+    examType: r.exam_type,
+    taraz: r.taraz,
+    avgPercent: r.avg_percent,
+  }));
+
+  const dailyFeedbacks: DailyFeedback[] = (fbRes.data || []).map((r) => ({
+    id: r.id,
+    studentId: r.student_id,
+    date: r.date,
+    message: r.message,
+    updatedAt: r.updated_at,
+  }));
+
+  return { students, plans, logs, extraLogs, mistakes, examResults, dailyFeedbacks };
 }
 
 export async function cloudUpsertStudent(s: Student): Promise<void> {
@@ -219,4 +241,33 @@ export async function cloudUpsertMistake(m: MistakeNote): Promise<void> {
     correction: m.correction,
     reviewed: m.reviewed,
   });
+}
+
+export async function cloudInsertExamResult(e: ExamResult): Promise<void> {
+  const sb = getSupabaseClient();
+  if (!sb) return;
+  await sb.from('exam_results').upsert({
+    id: e.id,
+    student_id: e.studentId,
+    exam_name: e.examName,
+    exam_date: e.examDate,
+    exam_type: e.examType,
+    taraz: e.taraz,
+    avg_percent: e.avgPercent,
+  });
+}
+
+export async function cloudUpsertFeedback(f: DailyFeedback): Promise<void> {
+  const sb = getSupabaseClient();
+  if (!sb) return;
+  await sb.from('daily_feedbacks').upsert(
+    {
+      id: f.id,
+      student_id: f.studentId,
+      date: f.date,
+      message: f.message,
+      updated_at: f.updatedAt,
+    },
+    { onConflict: 'student_id,date' }
+  );
 }
