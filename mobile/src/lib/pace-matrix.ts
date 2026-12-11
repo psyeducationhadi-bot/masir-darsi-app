@@ -32,10 +32,10 @@ export const NORMATIVE_BENCHMARKS: Record<
   string,
   { pagesMin: number; pagesMax: number; testsMin: number; testsMax: number }
 > = {
-  'روان‌شناسی بالینی': { pagesMin: 9, pagesMax: 13, testsMin: 35, testsMax: 50 },
-  'آسیب‌شناسی روانی': { pagesMin: 8, pagesMax: 12, testsMin: 30, testsMax: 45 },
-  'روان‌شناسی رشد': { pagesMin: 9, pagesMax: 13, testsMin: 35, testsMax: 50 },
-  'روان‌شناسی کودکان استثنایی': { pagesMin: 9, pagesMax: 12, testsMin: 30, testsMax: 45 },
+  'ریاضی': { pagesMin: 9, pagesMax: 13, testsMin: 35, testsMax: 50 },
+  'فیزیک': { pagesMin: 8, pagesMax: 12, testsMin: 30, testsMax: 45 },
+  'زیست‌شناسی': { pagesMin: 9, pagesMax: 13, testsMin: 35, testsMax: 50 },
+  'ادبیات فارسی': { pagesMin: 9, pagesMax: 12, testsMin: 30, testsMax: 45 },
   'متون تخصصی': { pagesMin: 7, pagesMax: 10, testsMin: 30, testsMax: 45 },
   'آمار': { pagesMin: 6, pagesMax: 9, testsMin: 20, testsMax: 35 },
   'فیزیولوژیک و انگیزش': { pagesMin: 8, pagesMax: 11, testsMin: 30, testsMax: 45 },
@@ -117,7 +117,7 @@ export function calculatePaceMatrix(studyLogs: StudyLog[]): PaceMatrixSummary {
   let paceAdvice = 'برای تحلیل دقیق‌تر سرعت، حداقل ۲ ساعت مطالعه در هر درس را همراه با تعداد صفحات یا تست ثبت فرمایید.';
   if (totalMinutes > 600) {
     if (overallReadingPace >= 9 && overallReadingPace <= 13) {
-      paceAdvice = 'سرعت میانگین مطالعه شما کاملاً منطبق بر الگوی رتبه‌های تک‌رقمی کنکور ارشد است.';
+      paceAdvice = 'سرعت میانگین مطالعه شما کاملاً منطبق بر الگوی رتبه‌های برتر کنکور سراسری است.';
     } else if (overallReadingPace > 13) {
       paceAdvice = 'سرعت مطالعه بالاتر از حد متوسط است؛ مطمئن شوید درک مفهومی و نکات ترکیبی قربانی سرعت نمی‌شود.';
     } else {

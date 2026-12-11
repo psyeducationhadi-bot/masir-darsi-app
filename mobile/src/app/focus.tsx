@@ -774,11 +774,11 @@ export default function FocusScreen() {
               <View style={{ flexDirection: 'row-reverse', gap: 12 }}>
                 <View style={{ flex: 1, gap: 5 }}>
                   <RtlText style={{ fontSize: 12, fontWeight: '800' }}>کیفیت تمرکز ذهنی:</RtlText>
-                  <Rating value={focusRating} onChange={setFocusRating} max={5} />
+                  <Rating value={focusRating} onChange={setFocusRating} />
                 </View>
                 <View style={{ flex: 1, gap: 5 }}>
                   <RtlText style={{ fontSize: 12, fontWeight: '800' }}>سطح انرژی بدن:</RtlText>
-                  <Rating value={energyRating} onChange={setEnergyRating} max={5} />
+                  <Rating value={energyRating} onChange={setEnergyRating} />
                 </View>
               </View>
 

@@ -28,9 +28,9 @@ export type BalanceAnalysisResult = {
 };
 
 export const DEFAULT_MAJOR_NAMES = [
-  'روان‌شناسی بالینی',
-  'آسیب‌شناسی روانی',
-  'روان‌شناسی رشد',
+  'ریاضی',
+  'فیزیک',
+  'زیست‌شناسی',
 ];
 
 export function analyzeMajorMinorBalance(
@@ -64,7 +64,7 @@ export function analyzeMajorMinorBalance(
   let status: BalanceAnalysisResult['status'] = 'balanced';
   let headline = 'بالانس طلایی دروس ماژور و مینور';
   let recommendation =
-    'توزیع زمانی شما کاملاً با ضرایب آزمون کنکور ارشد و رفرنس‌های بالینی هم‌خوانی دارد. این توازن را تا هفته‌های جمع‌بندی حفظ کنید.';
+    'توزیع زمانی شما کاملاً با ضرایب آزمون امتحانات نهایی و کنکور سراسری هم‌خوانی دارد. این توازن را تا هفته‌های جمع‌بندی حفظ کنید.';
 
   if (totalMinutes === 0) {
     status = 'no_data';
@@ -73,7 +73,7 @@ export function analyzeMajorMinorBalance(
   } else if (majorPercentage < 58) {
     status = 'major_deficit';
     headline = 'هشدار: کم‌توجهی به دروس ماژور (ضرایب بالا)';
-    recommendation = `سهم دروس ماژور در حال حاضر ${majorPercentage}٪ است در حالی که سهم مطلوب ۶۵ الی ۷۰ درصد است. برای پیشگیری از افت تراز کل، زمان مطالعه بالینی، آسیب و رشد را افزایش دهید.`;
+    recommendation = `سهم دروس ماژور در حال حاضر ${majorPercentage}٪ است در حالی که سهم مطلوب ۶۵ الی ۷۰ درصد است. برای پیشگیری از افت تراز کل، زمان مطالعه متوسطه دوم، آسیب و رشد را افزایش دهید.`;
   } else if (majorPercentage > 82) {
     status = 'minor_deficit';
     headline = 'هشدار: غفلت از دروس رتبه‌ساز مینور';

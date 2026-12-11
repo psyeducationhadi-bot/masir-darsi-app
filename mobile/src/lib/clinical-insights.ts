@@ -198,7 +198,7 @@ export function generateOfflineCopilotAdvice(
       title: `هشدار تراکم برنامه (${missedCount} پارت جامانده • ${overdueReviewsCount} مرور معوقه)`,
       category: 'crisis',
       severity: overdueReviewsCount > 12 || missedCount > 10 ? 'critical' : 'warn',
-      body: 'از بخش مرورها دکمه «توزیع هوشمند بحران» را بزنید و در پارت‌های جبرانی اولویت را به دروس ماژور (بالینی، آسیب‌شناسی و رشد) بدهید.',
+      body: 'از بخش مرورها دکمه «توزیع هوشمند بحران» را بزنید و در پارت‌های جبرانی اولویت را به دروس ماژور (متوسطه دوم، آسیب‌شناسی و رشد) بدهید.',
     });
   }
 
@@ -257,7 +257,7 @@ export async function askGeminiCopilot(
   }
 
   const systemPrompt =
-    'شما یک مشاور و منتور ارشد کنکور روان‌شناسی بالینی و علوم پزشکی هستید. به زبان فارسی روان، دقیق، انگیزشی و کاربردی پاسخ دهید.\n' +
+    'شما یک مشاور تحصیلی کنکور ریاضی و دوره متوسطه دوم هستید. به زبان فارسی روان، دقیق، انگیزشی و کاربردی پاسخ دهید.\n' +
     `خلاصه وضعیت فعلی داوطلب:\n${contextSummary}`;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(cleanKey)}`;

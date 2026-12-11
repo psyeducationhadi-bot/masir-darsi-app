@@ -161,6 +161,10 @@ export type UserSettings = {
   geminiApiKey?: string;
   /** Study partner or mentor label/phone/handle for sharing. */
   mentorContact?: string;
+  /** High school grade (دهم، یازدهم، دوازدهم) */
+  grade?: 'دهم' | 'یازدهم' | 'دوازدهم';
+  /** High school field (تجربی، ریاضی، انسانی) */
+  field?: 'تجربی' | 'ریاضی' | 'انسانی';
 };
 
 export type PersistedState = {

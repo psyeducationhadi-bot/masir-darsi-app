@@ -104,7 +104,7 @@ export function buildSmartCatchupDistribution(
         detail: p.detail,
         title: p.title,
         duration: p.duration,
-        unitId: p.unitId,
+        unitId: (p as { unitId?: string }).unitId,
         isCustom: false,
       }));
     }
@@ -144,7 +144,7 @@ export function buildSmartCatchupDistribution(
       detail: `انتقال هوشمند از ${missed.dayName} (${missed.persianDate}) به این روز`,
       title: `[جبرانی] ${missed.part.title}`,
       duration: missed.part.duration,
-      unitId: missed.part.unitId,
+      unitId: (missed.part as { unitId?: string }).unitId,
       isCustom: true,
     };
 

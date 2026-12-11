@@ -59,7 +59,7 @@ export function buildWidgetSnapshot(
     state.examTargets.find((e) => e.isPrimary) ||
     state.examTargets[0];
 
-  let activeExamTitle = 'کنکور کارشناسی ارشد';
+  let activeExamTitle = 'امتحان نهایی خرداد';
   let activeExamDaysLeft = 0;
   let activeExamDatePersian = '';
 

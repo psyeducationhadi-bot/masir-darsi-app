@@ -7,7 +7,6 @@ import { useAppTheme } from '@/hooks/use-app-theme';
 import { faNumber, persianShortDate } from '@/lib/format';
 import { courseColor, KIND_LABEL, type PlanPart } from '@/lib/plan';
 import { REVIEW_STEPS, type ReviewEvent } from '@/lib/reviews';
-import { findChaptersByCourseName, loadQuizCourse } from '@/lib/quiz-data';
 import type { StudyLog } from '@/types/app';
 
 export function PartCard({ dayId, part, logs, compact }: { dayId: number; part: PlanPart; logs: StudyLog[]; compact?: boolean }) {
@@ -71,10 +70,10 @@ export function ReviewRow({ event, showDate = true }: { event: ReviewEvent; show
   // یافتن نام فایل مرتبط برای بانک تست
   const quizFile = React.useMemo(() => {
     const mapping: Record<string, string> = {
-      'روان‌شناسی بالینی': 'بالینی',
-      'آسیب‌شناسی روانی': 'آسیب_و_کودک',
-      'آسیب‌شناسی و روان‌شناسی کودک': 'آسیب_و_کودک',
-      'روان‌شناسی رشد': 'رشد',
+      'ریاضی': 'متوسطه دوم',
+      'فیزیک': 'ادبیات',
+      'آسیب‌شناسی و روان‌شناسی کودک': 'ادبیات',
+      'زیست‌شناسی': 'رشد',
       'آمار و روش تحقیق': 'آمار_و_روش_تحقیق',
       'سنجش و اندازه‌گیری': 'سنجش',
       'علم النفس': 'علم النفس',
@@ -100,25 +99,7 @@ export function ReviewRow({ event, showDate = true }: { event: ReviewEvent; show
           </View>
           <RtlText style={{ color: meta.color, backgroundColor: meta.soft, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 9, fontSize: 10, fontWeight: '900' }}>{meta.label}</RtlText>
         </View>
-        {/* دکمه تست فصل مرتبط */}
-        {quizFile ? (
-          <Pressable
-            onPress={() => router.push({ pathname: '/(tabs)/quiz', params: { courseFile: quizFile } })}
-            style={({ pressed }) => ({
-              flexDirection: 'row-reverse',
-              alignItems: 'center',
-              gap: 6,
-              backgroundColor: pressed ? `${colors.primary}22` : `${colors.primary}12`,
-              paddingHorizontal: 10,
-              paddingVertical: 7,
-              borderRadius: 10,
-              alignSelf: 'flex-start',
-            })}
-          >
-            <Icon android="quiz" ios="doc.text.fill" color={colors.primary} size={15} />
-            <RtlText style={{ color: colors.primary, fontSize: 11, fontWeight: '900' }}>🎯 تست این درس را بزن</RtlText>
-          </Pressable>
-        ) : null}
+        {/* دکمه تست فصل مرتبط حذف شد */}
       </Card>
     </Pressable>
   );

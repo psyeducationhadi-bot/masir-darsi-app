@@ -272,7 +272,7 @@ export default function ReportsScreen() {
       if (available) {
         await Sharing.shareAsync(uri, {
           mimeType: 'image/png',
-          dialogTitle: 'اشتراک‌گذاری کارت دستاورد مسیر بالینی',
+          dialogTitle: 'اشتراک‌گذاری کارت دستاورد مسیر مدرسه',
         });
       } else {
         Alert.alert('ذخیره شد', `تصویر کارت در مسیر زیر ذخیره شد:\n${uri}`);

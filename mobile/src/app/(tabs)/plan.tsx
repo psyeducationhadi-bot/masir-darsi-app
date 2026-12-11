@@ -49,7 +49,7 @@ export default function PlanScreen() {
   const progress = day && day.plannedMinutes > 0 ? Math.min(1, doneMinutes / day.plannedMinutes) : 0;
   const status = day ? state.dayStatus[String(day.id)] ?? 'انجام‌نشده' : '';
   const dayReviews = reviewsForDate(events, selected, today);
-  const budget = day ? (seedData.budgets as Record<string, string[]>)[day.block] : undefined;
+  const budget = day ? ((seedData as { budgets?: Record<string, string[]> }).budgets)?.[day.block] : undefined;
 
   // Active target exam and floating schedule
   const activeExam =
@@ -259,7 +259,7 @@ export default function PlanScreen() {
           {(
             [
               { key: 'normal', label: 'مطالعه تمام‌وقت' },
-              { key: 'on_call', label: 'مدرسه و تدریس' },
+              { key: 'on_call', label: 'مدرسه و کلاس' },
               { key: 'rest', label: 'خانواده و تعطیل' },
             ] as { key: DutyStatus; label: string }[]
           ).map((mode) => {

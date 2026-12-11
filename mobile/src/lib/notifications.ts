@@ -30,7 +30,7 @@ export async function setupNotificationPermissions(): Promise<boolean> {
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
-        name: 'یادآورهای روزانه مسیر بالینی',
+        name: 'یادآورهای روزانه مسیر مدرسه',
         description: 'یادآور مطالعه، هشدار مرورهای فاصله‌دار و انگیزه روزانه',
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
@@ -130,7 +130,7 @@ export async function triggerTestNotification(title?: string, body?: string): Pr
 
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: title || '🔔 اعلان مسیر بالینی پرو فعال است!',
+        title: title || '🔔 اعلان مسیر مدرسه پرو فعال است!',
         body: body || 'سیستم نوتیفیکیشن محلی با موفقیت روی دستگاه شما پیکربندی شد.',
         sound: true,
       },

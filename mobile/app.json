@@ -11,7 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
-      "package": "com.personal.masirbalini.schedule",
+      "package": "com.personal.masirmadrese.schedule",
       "versionCode": 16,
       "permissions": [
         "android.permission.POST_NOTIFICATIONS",

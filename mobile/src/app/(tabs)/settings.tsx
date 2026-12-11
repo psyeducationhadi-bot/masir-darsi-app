@@ -114,7 +114,7 @@ export default function SettingsScreen() {
 
   async function handleTestNotification() {
     const success = await triggerTestNotification(
-      '🔔 اعلان تستی مسیر بالینی پرو',
+      '🔔 اعلان تستی مسیر مدرسه پرو',
       'نوتیفیکیشن‌های محلی با موفقیت روی دستگاه فعال و برنامه‌ریزی شدند.',
     );
     if (success) {
@@ -169,10 +169,10 @@ export default function SettingsScreen() {
       if (canShare) {
         await Sharing.shareAsync(uri, {
           mimeType: 'application/json',
-          dialogTitle: 'ذخیره یا ارسال فایل پشتیبان مسیر بالینی',
+          dialogTitle: 'ذخیره یا ارسال فایل پشتیبان مسیر مدرسه',
         });
       } else {
-        await Share.share({ title: 'پشتیبان مسیر بالینی', message: JSON.stringify(state, null, 2) });
+        await Share.share({ title: 'پشتیبان مسیر مدرسه', message: JSON.stringify(state, null, 2) });
       }
     } catch {
       Alert.alert('خطا', 'ساخت پشتیبان انجام نشد.');
@@ -192,7 +192,7 @@ export default function SettingsScreen() {
         ok ? 'بازیابی موفق' : 'فایل نامعتبر',
         ok
           ? 'تمام گزارش‌ها، تنظیمات و دفتر خطای فایل انتخاب‌شده با موفقیت در SQLite ذخیره شدند.'
-          : 'فایل انتخاب‌شده ساختار معتبر پشتیبان مسیر بالینی ندارد.',
+          : 'فایل انتخاب‌شده ساختار معتبر پشتیبان مسیر مدرسه ندارد.',
       );
     } catch {
       Alert.alert('خطا', 'خواندن فایل پشتیبان انجام نشد.');
@@ -225,14 +225,14 @@ export default function SettingsScreen() {
     const todayMins = todayLogs.reduce((s, l) => s + l.durationMinutes, 0);
     const todayTests = todayLogs.reduce((s, l) => s + l.tests, 0);
     const msg =
-      `📊 گزارش روزانه مسیر بالینی\n` +
+      `📊 گزارش روزانه مسیر مدرسه\n` +
       `👤 داوطلب: ${state.settings.name}\n` +
       `📅 تاریخ: ${persianLongDate(today)}\n` +
       `⏱ مطالعه امروز: ${formatMinutes(todayMins)}\n` +
       `✅ تست امروز: ${faNumber(todayTests)} تست\n` +
       `📝 مجموع کل گزارش‌ها: ${faNumber(state.studyLogs.length)} پارت` +
       (mentorContact.trim() ? `\n🤝 مخاطب / مشاور: ${mentorContact.trim()}` : '');
-    await Share.share({ title: 'گزارش روزانه مسیر بالینی', message: msg });
+    await Share.share({ title: 'گزارش روزانه مسیر مدرسه', message: msg });
   }
 
   async function restore() {
@@ -262,7 +262,7 @@ export default function SettingsScreen() {
         <TextInput
           value={name}
           onChangeText={setName}
-          onBlur={() => void updateSettings({ name: name.trim() || 'دانشجوی پرتلاش' })}
+          onBlur={() => void updateSettings({ name: name.trim() || 'دانش‌آموز پرتلاش' })}
           placeholder="نام شما"
           placeholderTextColor={colors.mutedText}
           style={{
@@ -275,6 +275,26 @@ export default function SettingsScreen() {
             writingDirection: 'rtl',
             fontFamily: 'Vazirmatn-Regular',
           }}
+        />
+        <RtlText style={{ color: colors.secondaryText, fontSize: 12 }}>پایه تحصیلی (متوسطه دوم)</RtlText>
+        <SegmentedControl
+          value={state.settings.grade ?? 'دوازدهم'}
+          onChange={(value) => void updateSettings({ grade: value as 'دهم' | 'یازدهم' | 'دوازدهم' })}
+          items={[
+            { key: 'دهم', label: 'دهم' },
+            { key: 'یازدهم', label: 'یازدهم' },
+            { key: 'دوازدهم', label: 'دوازدهم' },
+          ]}
+        />
+        <RtlText style={{ color: colors.secondaryText, fontSize: 12 }}>رشته تحصیلی</RtlText>
+        <SegmentedControl
+          value={state.settings.field ?? 'تجربی'}
+          onChange={(value) => void updateSettings({ field: value as 'تجربی' | 'ریاضی' | 'انسانی' })}
+          items={[
+            { key: 'تجربی', label: 'تجربی' },
+            { key: 'ریاضی', label: 'ریاضی' },
+            { key: 'انسانی', label: 'انسانی' },
+          ]}
         />
         <RtlText style={{ color: colors.secondaryText, fontSize: 12 }}>حالت نمایش</RtlText>
         <SegmentedControl
@@ -685,7 +705,7 @@ export default function SettingsScreen() {
           </View>
         </View>
         <RtlText selectable style={{ color: colors.secondaryText, lineHeight: 22, fontSize: 12 }}>
-          {seedData.meta.title} — {seedData.meta.method}. ویژه داوطلبان کنکور ارشد روانشناسی بالینی (وزارت علوم و بهداشت)، هماهنگ با شرایط داوطلبان متأهل و شاغل آموزشی؛ مجهز به قفل امنیتی تایید دو مرحله‌ای (رمز ۸۴۲۲) جهت حفظ ۱۰۰٪ داده‌ها، تایپوگرافی وزیرمتن و ماتریس سرعت مطالعه.
+          {seedData.meta.title} — {seedData.meta.method}. ویژه داوطلبان کنکور ارشد ریاضی (وزارت علوم و بهداشت)، هماهنگ با شرایط داوطلبان متأهل و شاغل آموزشی؛ مجهز به قفل امنیتی تایید دو مرحله‌ای (رمز ۸۴۲۲) جهت حفظ ۱۰۰٪ داده‌ها، تایپوگرافی وزیرمتن و ماتریس سرعت مطالعه.
         </RtlText>
       </Card>
 

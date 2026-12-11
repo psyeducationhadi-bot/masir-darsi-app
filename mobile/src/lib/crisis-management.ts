@@ -13,9 +13,9 @@ export type CrisisStats = {
 };
 
 export const DEFAULT_MAJOR_COURSES = [
-  'روان‌شناسی بالینی',
-  'آسیب‌شناسی روانی',
-  'روان‌شناسی رشد',
+  'ریاضی',
+  'فیزیک',
+  'زیست‌شناسی',
 ];
 
 /**

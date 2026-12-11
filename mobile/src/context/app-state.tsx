@@ -1,7 +1,6 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import React, { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { buildBuiltinFlashcards } from '@/data/flashcards-seed';
 import seedData from '@/data/seed-data.json';
 import { addDays, csvEscape, todayIso } from '@/lib/format';
 import { getMissedParts } from '@/lib/missed';
@@ -34,44 +33,55 @@ import type {
 
 const defaultExamTargets: ExamTarget[] = [
   {
-    id: 'exam-ordibehesht-1406',
-    title: 'کنکور کارشناسی ارشد روانشناسی بالینی ۱۴۰۶',
-    dateIso: '2027-05-06',
-    persianDate: 'پنجشنبه ۱۶ اردیبهشت ۱۴۰۶',
-    isPrimary: true,
-    notes: 'هدفگذاری رتبه تکرقمی روانشناسی بالینی (وزارت بهداشت و علوم)',
-    targetScore: 'میانگین ۷۵٪+',
+    id: 'exam-dey-1405',
+    title: 'امتحانات دی‌ماه',
+    dateIso: '2027-01-05',
+    persianDate: 'سه‌شنبه ۱۵ دی ۱۴۰۵',
+    isPrimary: false,
+    notes: 'امتحانات نوبت اول (دی‌ماه) متوسطه دوم',
+    targetScore: 'معدل ۱۹+',
   },
   {
-    id: 'exam-shahrivar',
-    title: 'آزمون جامع بالینی و رزیدنتی (شهریور)',
-    dateIso: '2027-08-27',
-    persianDate: 'پنجشنبه ۴ شهریور ۱۴۰۶',
+    id: 'exam-nahayi-1406',
+    title: 'امتحان نهایی خرداد',
+    dateIso: '2027-05-25',
+    persianDate: 'سه‌شنبه ۴ خرداد ۱۴۰۶',
+    isPrimary: true,
+    notes: 'امتحانات نهایی خرداد ماه (تأثیر قطعی معدل)',
+    targetScore: 'معدل ۱۹.۵+',
+  },
+  {
+    id: 'exam-konkur-1406',
+    title: 'کنکور سراسری',
+    dateIso: '2027-07-08',
+    persianDate: 'پنجشنبه ۱۷ تیر ۱۴۰۶',
     isPrimary: false,
-    notes: 'آزمون جامع علوم پزشکی و رزیدنتی بالینی',
-    targetScore: 'تراز بالای ۶۸۰',
+    notes: 'آزمون سراسری ورود به دانشگاه',
+    targetScore: 'تراز بالای ۹۵۰۰',
   },
 ];
 
-const defaultMajorCourses = ['روان‌شناسی بالینی', 'آسیب‌شناسی روانی', 'روان‌شناسی رشد'];
+const defaultMajorCourses = ['ریاضی', 'فیزیک', 'شیمی', 'زیست‌شناسی'];
 
 const initialState: PersistedState = {
   version: 5,
   settings: {
-    name: 'دانشجوی پرتلاش',
+    name: 'دانش‌آموز پرتلاش',
     theme: 'system',
     notifications: true,
     reviewReminder: true,
     notificationTime: '08:30',
     eveningReminder: true,
-    weeklyGoalMinutes: 2340,
-    planStartIso: DEFAULT_START_ISO,
-    targetExamId: 'exam-ordibehesht-1406',
+    weeklyGoalMinutes: 2100,
+    planStartIso: todayIso(),
+    targetExamId: 'exam-nahayi-1406',
     floatingPaceEnabled: true,
     biometricLock: false,
     keepScreenAwake: true,
     geminiApiKey: '',
     mentorContact: '',
+    grade: 'دوازدهم',
+    field: 'تجربی',
   },
   dayStatus: {},
   studyLogs: [],
@@ -84,7 +94,7 @@ const initialState: PersistedState = {
   majorCourseIds: defaultMajorCourses,
   dayDutyMode: {},
   mockExams: [],
-  flashcards: buildBuiltinFlashcards(todayIso()),
+  flashcards: [],
   focusSessions: [],
   brainDumpNotes: [],
   nightlyAudioNotes: [],
@@ -164,12 +174,8 @@ function deriveDayStatus(studyLogs: StudyLog[], customPartsMap?: Record<string, 
   return result;
 }
 
-function mergeFlashcards(existing: Flashcard[] | undefined, today: string): Flashcard[] {
-  const builtins = buildBuiltinFlashcards(today);
-  if (!existing || existing.length === 0) return builtins;
-  const existingIds = new Set(existing.map((c) => c.id));
-  const missingBuiltins = builtins.filter((b) => !existingIds.has(b.id));
-  return [...existing, ...missingBuiltins];
+function mergeFlashcards(existing: Flashcard[] | undefined): Flashcard[] {
+  return existing ?? [];
 }
 
 function normalizeState(value: Partial<PersistedState> & { version?: number }): PersistedState {
@@ -204,11 +210,11 @@ function normalizeState(value: Partial<PersistedState> & { version?: number }): 
       return {
         ...target,
         id: 'exam-ordibehesht-1406',
-        title: 'کنکور کارشناسی ارشد روانشناسی بالینی ۱۴۰۶',
+        title: 'کنکور دوره متوسطه دوم ۱۴۰۶',
         dateIso: '2027-05-06',
         persianDate: 'پنجشنبه ۱۶ اردیبهشت ۱۴۰۶',
         isPrimary: true,
-        notes: 'هدفگذاری رتبه تکرقمی روانشناسی بالینی (وزارت بهداشت و علوم)',
+        notes: 'هدفگذاری رتبه تکرقمی ریاضی (وزارت بهداشت و علوم)',
       };
     }
     return target;
@@ -243,7 +249,7 @@ function normalizeState(value: Partial<PersistedState> & { version?: number }): 
     majorCourseIds,
     dayDutyMode: value.dayDutyMode ?? {},
     mockExams: value.mockExams ?? [],
-    flashcards: mergeFlashcards(value.flashcards, today),
+    flashcards: mergeFlashcards(value.flashcards),
     focusSessions: value.focusSessions ?? [],
     brainDumpNotes: value.brainDumpNotes ?? [],
     nightlyAudioNotes: value.nightlyAudioNotes ?? [],
@@ -523,7 +529,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const resetData = useCallback(async () => {
     await commit(() => ({
       ...initialState,
-      flashcards: buildBuiltinFlashcards(todayIso()),
+      flashcards: [],
     }));
   }, [commit]);
 

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Alert, TextInput, View } from 'react-native';
+import { Alert, Pressable, TextInput, View } from 'react-native';
 
 import { ReviewLadder } from '@/components/plan-cards';
 import { Card, Header, Icon, PrimaryButton, Rating, RtlText, Screen } from '@/components/ui';

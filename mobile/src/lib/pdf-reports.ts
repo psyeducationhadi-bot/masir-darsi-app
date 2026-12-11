@@ -274,7 +274,7 @@ export async function generateWeeklyReportPdf(options: {
     <html dir="rtl" lang="fa">
     <head>
       <meta charset="utf-8" />
-      <title>کارنامه گزارش هفتگی - مسیر بالینی پرو</title>
+      <title>کارنامه گزارش هفتگی - مسیر مدرسه پرو</title>
       <style>${BASE_HTML_STYLE}</style>
     </head>
     <body>
@@ -282,7 +282,7 @@ export async function generateWeeklyReportPdf(options: {
         <div class="header">
           <div class="header-titles">
             <h1>کارنامه عملکرد و گزارش هفتگی</h1>
-            <p>مسیر بالینی پرو • برنامه جامع کنکور کارشناسی ارشد و آزمون‌های بالینی</p>
+            <p>مسیر مدرسه • برنامه جامع مطالعه و آمادگی امتحانات متوسطه دوم</p>
           </div>
           <div class="badge-app">هفته ${faNumber(weekNumber)}</div>
         </div>
@@ -352,7 +352,7 @@ export async function generateWeeklyReportPdf(options: {
         </div>
 
         <div class="footer">
-          تولید شده توسط نرم‌افزار جامع مسیر بالینی پرو نسخه ۱.۴.۰ • ثبت و نگهداری آفلاین داده‌ها
+          تولید شده توسط نرم‌افزار جامع مسیر مدرسه پرو نسخه ۱.۴.۰ • ثبت و نگهداری آفلاین داده‌ها
         </div>
       </div>
     </body>
@@ -398,7 +398,7 @@ export async function generateWrongQuestionsPdf(options: {
     <html dir="rtl" lang="fa">
     <head>
       <meta charset="utf-8" />
-      <title>دفترچه تحلیل تست‌های اشتباه - مسیر بالینی پرو</title>
+      <title>دفترچه تحلیل تست‌های اشتباه - مسیر مدرسه پرو</title>
       <style>${BASE_HTML_STYLE}</style>
     </head>
     <body>
@@ -406,7 +406,7 @@ export async function generateWrongQuestionsPdf(options: {
         <div class="header">
           <div class="header-titles">
             <h1>دفترچه تحلیل تست‌های اشتباه و نکات دام‌دار</h1>
-            <p>مسیر بالینی پرو • آرشیو سوالات چالش‌برانگیز جهت مرور ماه‌های پایانی</p>
+            <p>مسیر مدرسه پرو • آرشیو سوالات چالش‌برانگیز جهت مرور ماه‌های پایانی</p>
           </div>
           <div class="badge-app">${faNumber(totalErrors)} تست خطادار</div>
         </div>
@@ -455,7 +455,7 @@ export async function generateWrongQuestionsPdf(options: {
         </div>
 
         <div class="footer">
-          مسیر بالینی پرو • کارنامه و گزارش رسمی چاپ • حفظ انحصاری داده‌های داوطلب
+          مسیر مدرسه پرو • کارنامه و گزارش رسمی چاپ • حفظ انحصاری داده‌های داوطلب
         </div>
       </div>
     </body>
@@ -521,7 +521,7 @@ export async function generateCatchupPlanPdf(options: {
     <html dir="rtl" lang="fa">
     <head>
       <meta charset="utf-8" />
-      <title>برنامه نجات و جبران عقب‌افتادگی‌ها - مسیر بالینی پرو</title>
+      <title>برنامه نجات و جبران عقب‌افتادگی‌ها - مسیر مدرسه پرو</title>
       <style>${BASE_HTML_STYLE}</style>
     </head>
     <body>
@@ -529,7 +529,7 @@ export async function generateCatchupPlanPdf(options: {
         <div class="header">
           <div class="header-titles">
             <h1>برنامه اضطراری جبرانی و نجات (Catch-up Plan)</h1>
-            <p>مسیر بالینی پرو • سازماندهی پارت‌های جامانده و مرورهای سررسید</p>
+            <p>مسیر مدرسه پرو • سازماندهی پارت‌های جامانده و مرورهای سررسید</p>
           </div>
           <div class="badge-app" style="background:#DC2626">${faNumber(missedParts.length)} پارت معوق</div>
         </div>
@@ -597,7 +597,7 @@ export async function generateCatchupPlanPdf(options: {
 
         <div class="counselor-box">
           <h3>راهبرد پیشنهادی مشاور برای بازه جبرانی (جمعه‌ها و روزهای ایستگاه):</h3>
-          <p style="font-size:9pt;color:#334155;margin:0 0 6px 0">• پارت‌های دروس ماژور (بالینی، آسیب، رشد) در اولویت اول هستند.</p>
+          <p style="font-size:9pt;color:#334155;margin:0 0 6px 0">• پارت‌های دروس ماژور (متوسطه دوم، آسیب، رشد) در اولویت اول هستند.</p>
           <p style="font-size:9pt;color:#334155;margin:0 0 6px 0">• سقف جبران روزانه حداکثر ۳ ساعت به زمان جاری افزوده شود تا از فرسودگی ذهنی جلوگیری گردد.</p>
           <div class="counselor-signature" style="margin-top:20px">
             <span>تایید مشاور: ___________________</span>
@@ -606,7 +606,7 @@ export async function generateCatchupPlanPdf(options: {
         </div>
 
         <div class="footer">
-          برنامه جبرانی اختصاصی مسیر بالینی پرو • قابل چاپ و اشتراک‌گذاری در پیام‌رسان‌ها
+          برنامه جبرانی اختصاصی مسیر مدرسه پرو • قابل چاپ و اشتراک‌گذاری در پیام‌رسان‌ها
         </div>
       </div>
     </body>

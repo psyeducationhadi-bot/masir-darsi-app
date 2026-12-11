@@ -35,7 +35,7 @@ function RootNavigator() {
         return;
       }
       const res = await LocalAuthentication.authenticateAsync({
-        promptMessage: 'احراز هویت برای ورود به مسیر بالینی',
+        promptMessage: 'احراز هویت برای ورود به مسیر مدرسه',
         fallbackLabel: 'استفاده از رمز دستگاه',
         cancelLabel: 'لغو',
       });
@@ -117,7 +117,7 @@ function RootNavigator() {
           <Icon android="fingerprint" ios="touchid" color={colors.primary} size={46} />
         </View>
         <RtlText style={{ fontSize: 20, fontWeight: '900', textAlign: 'center' }}>
-          قفل امنیتی مسیر بالینی
+          قفل امنیتی مسیر مدرسه
         </RtlText>
         <RtlText style={{ color: colors.secondaryText, fontSize: 13, textAlign: 'center', lineHeight: 22 }}>
           برای محافظت از گزارش‌های مطالعه و دفتر خطاهای شما، احراز هویت بیومتریک فعال است.
@@ -152,9 +152,7 @@ function RootNavigator() {
         <Stack.Screen name="errors" options={{ title: 'دفتر خطای تست' }} />
         <Stack.Screen name="focus" options={{ title: 'تمرکز عمیق', presentation: 'card' }} />
         <Stack.Screen name="course/[courseId]" options={{ title: 'آمار درس' }} />
-        <Stack.Screen name="flashcards" options={{ title: 'فلش‌کارت و نکات فرار' }} />
         <Stack.Screen name="mock-exams" options={{ title: 'آزمون‌های آزمایشی و تراز' }} />
-        <Stack.Screen name="copilot" options={{ title: 'دستیار هوشمند بالینی' }} />
       </Stack>
     </>
   );

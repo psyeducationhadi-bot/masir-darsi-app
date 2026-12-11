@@ -10,14 +10,13 @@ import { useAppTheme } from '@/hooks/use-app-theme';
 import { usePlan } from '@/hooks/use-plan';
 import { getMissedParts } from '@/lib/missed';
 
-const TAB_ORDER = ['index', 'plan', 'missed', 'reviews', 'quiz', 'courses', 'learning', 'reports', 'settings'];
+const TAB_ORDER = ['index', 'plan', 'missed', 'reviews', 'courses', 'learning', 'reports', 'settings'];
 
 function tabLabel(name: string) {
   if (name === 'index') return 'خانه';
   if (name === 'plan') return 'برنامه';
   if (name === 'missed') return 'جاافتاده‌ها';
   if (name === 'reviews') return 'مرورها';
-  if (name === 'quiz') return 'بانک تست';
   if (name === 'courses') return 'درس‌ها';
   if (name === 'learning') return 'طیف یادگیری';
   if (name === 'reports') return 'گزارش‌ها';
@@ -29,7 +28,6 @@ function TabIcon({ name, focused, color }: { name: string; focused: boolean; col
   if (name === 'plan') return <Icon android="calendar_month" ios={focused ? 'calendar.circle.fill' : 'calendar'} color={color} size={22} />;
   if (name === 'missed') return <Icon android="event_busy" ios="calendar.badge.exclamationmark" color={color} size={22} />;
   if (name === 'reviews') return <Icon android="autorenew" ios={focused ? 'repeat.circle.fill' : 'repeat.circle'} color={color} size={22} />;
-  if (name === 'quiz') return <Icon android="quiz" ios={focused ? 'doc.text.fill' : 'doc.text'} color={color} size={22} />;
   if (name === 'courses') return <Icon android="library_books" ios={focused ? 'books.vertical.fill' : 'books.vertical'} color={color} size={22} />;
   if (name === 'learning') return <Icon android="insights" ios={focused ? 'chart.bar.fill' : 'chart.bar'} color={color} size={22} />;
   if (name === 'reports') return <Icon android="bar_chart" ios={focused ? 'chart.bar.fill' : 'chart.bar'} color={color} size={22} />;
@@ -110,7 +108,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="reports" options={{ title: 'گزارش‌ها' }} />
       <Tabs.Screen name="learning" options={{ title: 'طیف یادگیری' }} />
       <Tabs.Screen name="courses" options={{ title: 'درس‌ها' }} />
-      <Tabs.Screen name="quiz" options={{ title: 'بانک تست' }} />
       <Tabs.Screen name="reviews" options={{ title: 'مرورها' }} />
       <Tabs.Screen name="missed" options={{ title: 'جاافتاده‌ها' }} />
       <Tabs.Screen name="plan" options={{ title: 'برنامه' }} />

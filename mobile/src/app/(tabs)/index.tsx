@@ -165,7 +165,7 @@ export default function HomeScreen() {
           {(
             [
               { key: 'normal', label: 'مطالعه تمام‌وقت' },
-              { key: 'on_call', label: 'مدرسه و تدریس' },
+              { key: 'on_call', label: 'مدرسه و کلاس' },
               { key: 'rest', label: 'خانواده و تعطیل' },
             ] as { key: DutyStatus; label: string }[]
           ).map((mode) => {
@@ -177,7 +177,7 @@ export default function HomeScreen() {
                   void setDayDutyMode(today, mode.key, currentDay?.id).then(() => {
                     if (mode.key === 'on_call') {
                       Alert.alert(
-                        'ثبت روز مدرسه و تدریس',
+                        'ثبت روز مدرسه و کلاس',
                         'زنجیره مطالعه (استریک) شما برای امروز کاملاً تثبیت شد و بدون عذاب وجدان می‌توانید به امور تدریس و مشاوره مدارس بپردازید. برنامه ۱۱۴ روزه بدون هیچ تغییری ثابت حفظ می‌شود.',
                       );
                     } else if (mode.key === 'rest') {
